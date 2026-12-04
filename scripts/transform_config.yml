@@ -1,0 +1,107 @@
+# Configuration file for changes before build.
+
+# Types of available options for transformation:
+# - remove_paths - Removes the specified files or directories.
+# - remove_lines - Removes lines matching the patterns from the files matching specified glob patterns.
+# - replace_text - Replaces text in files matching specified glob patterns.
+# - update_yaml_key - Updates a specific key's value in the specified YAML files matching specified glob patterns.
+# - append_yaml_list - Appends a new item to a list in the specified YAML files matching specified glob patterns.
+# - set_yaml_value - Sets or replaces a specific key's value in the specified YAML files matching specified glob patterns.
+# - remove_yaml_list_items - Removes specific items from a list in the specified YAML files matching specified glob patterns.
+
+# NOTE: Put the comment of a change directly under its 'type:' line, never above the '- type:' line.
+#       A comment above '- type:' is attached to the last value of the previous change. When that
+#       value is written into a YAML file ('value' or 'new_item'), the comment is copied there too.
+
+changes:
+
+  - type: remove_paths
+    paths:
+      # Remove all unsupported role paths.
+      - "roles/sap_rfc"
+      # Upstream workflows must not be pushed: GITHUB_TOKEN is refused for '.github/workflows'.
+      - ".github/workflows"
+
+
+  - type: remove_lines
+    # Remove specific lines from README.md and all role README.md files.
+    files:
+      - "README.md"
+      - "roles/*/README.md"
+    patterns:
+      - "\\[Ansible Lint"  # Linter is not needed in downstream.
+
+  - type: replace_text
+    # Replace specific text strings in the collection README.md and the role README.md files.
+    files:
+      - "README.md"
+      - "roles/*/README.md"
+    replacements:
+      - find: "community.sap_operations Ansible Collection"
+        replace: "suse.sap_operations Ansible Collection"
+      - find: "github.com/sap-linuxlab/community"
+        replace: "github.com/SUSE/community"
+      - find: "community\\.sap_install\\."
+        replace: "suse.sap_install."
+      - find: "name: community\\.sap_operations\\."
+        replace: "name: suse.sap_operations."
+
+  - type: replace_text
+    # Downstream is not published on Galaxy, it is delivered as the package 'ansible-sap-operations'.
+    files:
+      - "README.md"
+    replacements:
+      - find: "Install this collection with Ansible Galaxy command:"
+        replace: "Install this collection from the SUSE package:"
+      - find: "^ansible-galaxy collection install community.sap_operations$"
+        replace: "zypper install ansible-sap-operations"
+      - find: "^ansible-galaxy collection install community.sap_operations --upgrade$"
+        replace: "zypper update ansible-sap-operations"
+      - find: "^ansible-galaxy collection install community.sap_operations:==1.0.0$"
+        replace: "zypper install --oldpackage ansible-sap-operations=2.0.0"
+      - find: "^Example of downgrading collection to version 1.0.0:$"
+        replace: "Example of downgrading collection to version 2.0.0:"
+
+
+  - type: replace_text
+    # Replace specific text strings in galaxy.yml.
+    files:
+      - "galaxy.yml"
+    replacements:
+      # NOTE: The patterns start at the beginning of the line, so they never match the comments above the keys.
+      # NOTE: A rule that matches is reported as replaced even when the new text equals the old one.
+      - find: "^namespace: community$"
+        replace: "namespace: suse"
+      - find: "^repository:.*"
+        replace: "repository: https://github.com/SUSE/community.sap_operations"
+      - find: "^documentation:.*"
+        replace: "documentation: https://github.com/SUSE/community.sap_operations/blob/main/README.md"
+      - find: "^issues:.*"
+        replace: "issues: https://github.com/SUSE/community.sap_operations/issues"
+
+  - type: update_yaml_key
+    # Update the 'authors' key in galaxy.yml to 'SUSE'.
+    # Since dictionary key update is used, the output will always show that changes occurred.
+    files:
+      - "galaxy.yml"
+    key: "authors"
+    value:
+      - SUSE
+
+  - type: update_yaml_key
+    # Update the 'build_ignore' key in galaxy.yml to ignore specific files and directories during the build process.
+    # This is used to exclude test files, git directories, linting configuration files, and workflows.
+    # Since dictionary key update is used, the output will always show that changes occurred.
+    files:
+      - "galaxy.yml"
+    key: "build_ignore"
+    value:
+      - ".git*"
+      - "*/.git*"
+      - "*/*/.git*"
+      - ".ansible-lint"
+      - "*/*/.ansible-lint"
+      - ".yamllint*"
+      - "*/*/.yamllint*"
+      - ".pylintrc*"
+      - ".pre-commit-config.yaml"

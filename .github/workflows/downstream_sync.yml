@@ -1,0 +1,176 @@
+name: Sync Upstream and Transform Downstream
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without pushing changes'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Only one run at a time, so two runs can never transform the same tag.
+concurrency:
+  group: downstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_URL: https://github.com/sap-linuxlab/community.sap_operations.git
+  TAG_SUFFIX: '-suse'
+  BRANCH_PREFIX: 'suse-'
+  MIN_TAG: '2.0.0'
+
+jobs:
+  prepare-transform:
+    runs-on: ubuntu-latest
+    outputs:
+      new_tag: ${{ steps.transform.outputs.new_tag }}
+      new_branch: ${{ steps.transform.outputs.new_branch }}
+    steps:
+      # NOTE: The full history is needed to see which downstream tags exist.
+      #       This branch holds only the automation, so the upstream code is
+      #       cloned separately into 'repo' and never stored on this branch.
+      - uses: actions/checkout@v5
+        with:
+          path: automation
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install transformation requirements
+        run: python3 -m pip install ruamel.yaml
+
+      - name: Transform the next new upstream tag
+        id: transform
+        run: |
+          git clone --quiet "$UPSTREAM_URL" repo
+          cd repo
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+
+          version_ge() {
+            [ "$(printf '%s\n%s\n' "${1#v}" "${2#v}" | sort -V | head -n1)" = "${2#v}" ]
+          }
+
+          for tag in $(git tag -l --sort=v:refname | grep -v -- "${TAG_SUFFIX}\$"); do
+            version_ge "$tag" "$MIN_TAG" || continue
+            downstream_tag="${tag}${TAG_SUFFIX}"
+            branch="${BRANCH_PREFIX}${tag}"
+
+            # Downstream tags live in this repository, not in upstream.
+            if git -C ../automation rev-parse -q --verify "refs/tags/${downstream_tag}" >/dev/null; then
+              continue
+            fi
+
+            echo "Transforming $tag -> $branch / $downstream_tag"
+            git checkout --quiet -b "$branch" "$tag"
+            python3 ../automation/scripts/transform.py \
+              --build_dir . \
+              --config ../automation/scripts/transform_config.yml
+
+            git add -A
+            git commit -m "Apply openSUSE downstream transformation for $tag"
+            git tag -a "$downstream_tag" -m "openSUSE downstream release $downstream_tag"
+
+            # The bundle carries branch and tag to the gate and publish jobs.
+            git bundle create "$RUNNER_TEMP/transformed.bundle" "$branch" "$downstream_tag"
+
+            echo "new_tag=$downstream_tag" >> "$GITHUB_OUTPUT"
+            echo "new_branch=$branch" >> "$GITHUB_OUTPUT"
+            break  # Process one tag per run so lint/sanity gate each tag cleanly
+          done
+
+      - name: Upload transformed bundle
+        if: steps.transform.outputs.new_tag != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: transformed-bundle
+          path: ${{ runner.temp }}/transformed.bundle
+          retention-days: 1
+
+  ansible-lint:
+    needs: prepare-transform
+    if: needs.prepare-transform.outputs.new_tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: transformed-bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Check out the transformed branch
+        env:
+          BRANCH: ${{ needs.prepare-transform.outputs.new_branch }}
+        run: git clone --quiet --branch "$BRANCH" "$RUNNER_TEMP/bundle/transformed.bundle" .
+
+      - uses: ansible/ansible-lint@v26
+        with:
+          requirements_file: ./requirements.yml
+
+  sanity-supported:
+    needs: prepare-transform
+    if: needs.prepare-transform.outputs.new_tag != ''
+    runs-on: ubuntu-latest
+    name: Sanity (Supported Ⓐ${{ matrix.ansible }})
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        ansible:
+          - 'stable-2.18'
+          - 'stable-2.19'
+          - 'stable-2.20'
+          - 'stable-2.21'
+          - 'devel'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: transformed-bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Check out the transformed branch
+        env:
+          BRANCH: ${{ needs.prepare-transform.outputs.new_branch }}
+        # NOTE: The action copies the collection into 'ansible_collections/', so the
+        #       clone must not be the workspace root, or the copy would include itself.
+        run: git clone --quiet --branch "$BRANCH" "$RUNNER_TEMP/bundle/transformed.bundle" collection
+
+      - name: ansible-test - sanity
+        uses: ansible-community/ansible-test-gh-action@release/v1
+        with:
+          ansible-core-version: ${{ matrix.ansible }}
+          testing-type: sanity
+          # Use the transformed branch cloned above, not a fresh checkout of this repository.
+          collection-src-directory: collection
+
+  # Nothing is pushed before lint and sanity passed. A dry run stops here.
+  publish:
+    needs: [prepare-transform, ansible-lint, sanity-supported]
+    if: needs.prepare-transform.outputs.new_tag != '' && inputs.dry_run != true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: transformed-bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Push verified branch and tag
+        env:
+          BRANCH: ${{ needs.prepare-transform.outputs.new_branch }}
+          TAG: ${{ needs.prepare-transform.outputs.new_tag }}
+        run: |
+          git fetch "$RUNNER_TEMP/bundle/transformed.bundle" \
+            "refs/heads/${BRANCH}:refs/heads/${BRANCH}" \
+            "refs/tags/${TAG}:refs/tags/${TAG}"
+          git push origin "refs/heads/${BRANCH}" "refs/tags/${TAG}"
