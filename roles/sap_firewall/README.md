@@ -113,7 +113,7 @@ Example of enabling `netweaver` preset and custom TCP port `3700` into `public` 
   tasks:
     - name: Execute Ansible Role sap_firewall
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_firewall
+        name: suse.sap_operations.sap_firewall
       vars:
         sap_firewall_state: present
         sap_firewall_presets:
@@ -136,7 +136,7 @@ Example of enabling UDP port range `3700-3701` and existing service `ssh` in `in
   tasks:
     - name: Execute Ansible Role sap_firewall
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_firewall
+        name: suse.sap_operations.sap_firewall
       vars:
         sap_firewall_state: present
         sap_firewall_ports:
@@ -157,7 +157,7 @@ Example of removing configured `hana` preset and custom TCP port `3700` into `pu
   tasks:
     - name: Execute Ansible Role sap_firewall
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_firewall
+        name: suse.sap_operations.sap_firewall
       vars:
         sap_firewall_state: absent
         sap_firewall_presets:

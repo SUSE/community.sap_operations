@@ -14,7 +14,7 @@ The Ansible role `sap_hana_sr_takeover` executes Takeover operation on SAP HANA 
 <!-- BEGIN Prerequisites -->
 HSR must be configured correctly and `ACTIVE` when executing this Ansible Role.
 
-- HSR can be configured using `community.sap_install.sap_ha_install_hana_hsr` role.
+- HSR can be configured using `suse.sap_install.sap_ha_install_hana_hsr` role.
 
 **NOTE:** This role will fail gracefully when invalid replication is detected, but it might not catch all irregularities.
 <!-- END Prerequisites -->
@@ -47,7 +47,7 @@ Example of takeover operation from `h02hana0` in `hana_primary` group to `h02han
 
     - name: Execute Ansible Role sap_hana_sr_takeover
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_hana_sr_takeover
+        name: suse.sap_operations.sap_hana_sr_takeover
       vars:
         sap_hana_sr_takeover_primary: 'h02hana1'
         sap_hana_sr_takeover_sid: 'H02'

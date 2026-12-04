@@ -1,6 +1,5 @@
-# community.sap_operations Ansible Collection
+# suse.sap_operations Ansible Collection
 
-![Ansible Lint](https://github.com/sap-linuxlab/community.sap_operations/actions/workflows/ansible-lint.yml/badge.svg?branch=main)
 
 ## Description
 
@@ -32,9 +31,9 @@ This Ansible Collection executes various SAP Systems operational tasks, includin
 ## Installation Instructions
 
 ### Installation
-Install this collection with Ansible Galaxy command:
+Install this collection from the SUSE package:
 ```console
-ansible-galaxy collection install community.sap_operations
+zypper install ansible-sap-operations
 ```
 
 ### Upgrade
@@ -42,13 +41,13 @@ Installed Ansible Collection will not be upgraded automatically when Ansible pac
 
 To upgrade the collection to the latest available version, run the following command:
 ```console
-ansible-galaxy collection install community.sap_operations --upgrade
+zypper update ansible-sap-operations
 ```
 
 You can also install a specific version of the collection, when you encounter issues with latest version. Please report these issues in affected Role repository if that happens.
-Example of downgrading collection to version 1.0.0:
+Example of downgrading collection to version 2.0.0:
 ```
-ansible-galaxy collection install community.sap_operations:==1.0.0
+zypper install --oldpackage ansible-sap-operations=2.0.0
 ```
 
 See [Installing collections](https://docs.ansible.com/ansible/latest/collections_guide/collections_installing.html) for more details on installation methods.
@@ -58,17 +57,17 @@ See [Installing collections](https://docs.ansible.com/ansible/latest/collections
 ### Ansible Roles
 | Name | Summary |
 | --- | --- |
-| [sap_control](https://github.com/sap-linuxlab/community.sap_operations/tree/main/roles/sap_control) | Executes predefined sapcontrol operations |
-| [sap_firewall](https://github.com/sap-linuxlab/community.sap_operations/tree/main/roles/sap_firewall) | Configures firewall with recommended rules for SAP Systems or custom ports |
-| [sap_hana_backint](https://github.com/sap-linuxlab/community.sap_operations/tree/main/roles/sap_hana_backint) | Executes range of actions to operate SAP HANA Backint Agents across different Cloud platforms |
-| [sap_hana_sr_takeover](https://github.com/sap-linuxlab/community.sap_operations/tree/main/roles/sap_hana_sr_takeover) | Executes Takeover operation on SAP HANA System with configured SAP HANA System Replication (HSR) |
-| [sap_profile_update](https://github.com/sap-linuxlab/community.sap_operations/tree/main/roles/sap_profile_update) | Manages parameters in SAP profile files |
+| [sap_control](https://github.com/SUSE/community.sap_operations/tree/main/roles/sap_control) | Executes predefined sapcontrol operations |
+| [sap_firewall](https://github.com/SUSE/community.sap_operations/tree/main/roles/sap_firewall) | Configures firewall with recommended rules for SAP Systems or custom ports |
+| [sap_hana_backint](https://github.com/SUSE/community.sap_operations/tree/main/roles/sap_hana_backint) | Executes range of actions to operate SAP HANA Backint Agents across different Cloud platforms |
+| [sap_hana_sr_takeover](https://github.com/SUSE/community.sap_operations/tree/main/roles/sap_hana_sr_takeover) | Executes Takeover operation on SAP HANA System with configured SAP HANA System Replication (HSR) |
+| [sap_profile_update](https://github.com/SUSE/community.sap_operations/tree/main/roles/sap_profile_update) | Manages parameters in SAP profile files |
 
 #### Deprecated Roles
 | Name | Summary |
 | --- | --- |
 | os_ansible_user | Removed in favor of built in Ansible Module `ansible.builtin.user` |
-| os_etchosts | Removed in favor of Ansible Role [community.sap_install.sap_maintain_etc_hosts](https://github.com/sap-linuxlab/community.sap_install/tree/main/roles/sap_maintain_etc_hosts) |
+| os_etchosts | Removed in favor of Ansible Role [suse.sap_install.sap_maintain_etc_hosts](https://github.com/SUSE/community.sap_install/tree/main/roles/sap_maintain_etc_hosts) |
 | os_knownhosts | Removed in favor of built in Ansible Module `ansible.builtin.known_hosts` |
 | sap_fapolicy | Removed in favor of Ansible Role [linux_system_roles.fapolicyd](https://github.com/linux-system-roles/fapolicyd) |
 | sap_rfc | Deprecated because of SAP discontinued development and maintenance of the PyRFC library in 2024 |
@@ -99,10 +98,10 @@ For information on how to contribute, please see our [contribution guidelines](h
 We welcome contributions to this collection. For a list of all contributors and information on how you can get involved, please see our [CONTRIBUTORS document](./CONTRIBUTORS.md).
 
 ## Support
-You can report any issues using [Issues](https://github.com/sap-linuxlab/community.sap_operations/issues) section.
+You can report any issues using [Issues](https://github.com/SUSE/community.sap_operations/issues) section.
 
 ## Release Notes and Roadmap
-You can find the release notes of this collection in [Changelog file](https://github.com/sap-linuxlab/community.sap_operations/blob/main/CHANGELOG.rst)
+You can find the release notes of this collection in [Changelog file](https://github.com/SUSE/community.sap_operations/blob/main/CHANGELOG.rst)
 
 ## Further Information
 
@@ -110,4 +109,4 @@ You can find the release notes of this collection in [Changelog file](https://gi
 Please follow [Ansible Precedence guidelines](https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html#variable-precedence-where-should-i-put-a-variable) on how to pass variables when using this collection.
 
 ## License
-[Apache 2.0](https://github.com/sap-linuxlab/community.sap_install/blob/main/LICENSE) 
+[Apache 2.0](https://github.com/SUSE/community.sap_install/blob/main/LICENSE) 

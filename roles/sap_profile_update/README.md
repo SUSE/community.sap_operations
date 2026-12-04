@@ -43,7 +43,7 @@ Example of changing the parameter `rdisp/wp_no_btc` for one System `B01`.
   tasks:
     - name: Execute Ansible Role sap_profile_update
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_profile_update
+        name: suse.sap_operations.sap_profile_update
       vars:
         sap_profile_update_definitions:
           - sid: 'B01'
@@ -63,7 +63,7 @@ Example of resizing instances for multiple Systems on one host with custom path 
   tasks:
     - name: Execute Ansible Role sap_profile_update
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_profile_update
+        name: suse.sap_operations.sap_profile_update
       vars:
         sap_profile_update_definitions:
           - sid: 'B01'
@@ -92,7 +92,7 @@ Example of removing obsolete parameter for one System `B01`.
   tasks:
     - name: Execute Ansible Role sap_profile_update
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_profile_update
+        name: suse.sap_operations.sap_profile_update
       vars:
         sap_profile_update_definitions:
           - sid: 'B01'

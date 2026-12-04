@@ -111,7 +111,7 @@ Example of starting all SAP Netweaver instances on host(s).
   tasks:
     - name: Execute Ansible Role sap_control
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_control
+        name: suse.sap_operations.sap_control
       vars:
         sap_control_function: start_all_nw
 ```
@@ -126,7 +126,7 @@ Example of stopping `B01` SAP Netweaver and HANA instances on host(s) using `com
   tasks:
     - name: Execute Ansible Role sap_control
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_control
+        name: suse.sap_operations.sap_control
       vars:
         sap_control_function: stop_all_sap
         sap_control_sid: B01

@@ -94,7 +94,7 @@ Example of configuring Backint agent on `aws_s3` platform.
   tasks:
     - name: Execute Ansible Role sap_hana_backint
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_hana_backint
+        name: suse.sap_operations.sap_hana_backint
       vars:
         sap_hana_backint_action: 'setup'
         sap_hana_backint_platform: 'aws_s3'
@@ -125,7 +125,7 @@ Example of executing backup on `gcs` platform:
   tasks:
     - name: Execute Ansible Role sap_hana_backint
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_hana_backint
+        name: suse.sap_operations.sap_hana_backint
       vars:
         sap_hana_backint_action: 'backup'
         sap_hana_backint_platform: 'gcs'
@@ -144,7 +144,7 @@ Example of executing cleanup on `azure_backup_rsv` platform:
   tasks:
     - name: Execute Ansible Role sap_hana_backint
       ansible.builtin.include_role:
-        name: community.sap_operations.sap_hana_backint
+        name: suse.sap_operations.sap_hana_backint
       vars:
         sap_hana_backint_action: 'clean'
         sap_hana_backint_platform: 'azure_backup_rsv'
